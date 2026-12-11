@@ -1,0 +1,6 @@
+{
+  "appId": "com.mindforge.trainer",
+  "appName": "MINDFORGE",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

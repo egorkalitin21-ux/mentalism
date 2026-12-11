@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MINDFORGE — Тренажёр менталиста</title>
+<style>
+  :root {
+    --bg: #09070e;
+    --card: #130f1e;
+    --card-hover: #1b152b;
+    --accent: #8b5cf6;
+    --accent-glow: rgba(139, 92, 246, 0.35);
+    --accent-soft: rgba(139, 92, 246, 0.15);
+    --text: #f3f0ff;
+    --muted: #9b8ec2;
+    --border: rgba(139, 92, 246, 0.25);
+    --success: #10b981;
+    --danger: #ef4444;
+    --radius: 24px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body {
+    background: radial-gradient(circle at top right, #1d1136 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+  header {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(9, 7, 14, 0.8);
+  }
+  .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: 1px; background: linear-gradient(90deg, #c4b5fd, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .score-badge { background: var(--accent-soft); border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; color: #ddd6fe; }
+  .container { max-width: 1040px; margin: 0 auto; padding: 24px 18px; }
+  .nav-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    background: var(--card);
+    padding: 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    background: var(--card-hover);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 16px var(--accent-soft);
+  }
+  .card-tag {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: #c4b5fd;
+    margin-bottom: 12px;
+  }
+  .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #fff; }
+  .card p { font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+  .arena {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+  .back-btn {
+    background: var(--accent-soft);
+    color: #ddd6fe;
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .prompt-box {
+    background: #0d0a16;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 18px 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .options { display: grid; gap: 12px; margin-top: 16px; }
+  .opt-btn {
+    text-align: left;
+    padding: 16px 20px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: #171226;
+    color: var(--text);
+    font-size: 0.98rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .opt-btn:hover { background: #221a38; border-color: var(--accent); }
+  .primary-btn {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 6px 20px var(--accent-glow);
+    margin-top: 12px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: #0d0a16;
+    color: #fff;
+    font-size: 1.05rem;
+    margin-top: 10px;
+  }
+  .feedback { margin-top: 16px; padding: 14px 18px; border-radius: 16px; font-weight: 600; }
+  .feedback.ok { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #6ee7b7; }
+  .feedback.err { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; }
+  .book-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+  .book-content { line-height: 1.75; color: #e5e0f7; }
+  .book-content h4 { color: #c4b5fd; margin: 18px 0 8px; font-size: 1.15rem; }
+  .book-content p { margin-bottom: 12px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MINDFORGE</div>
+  <div class="score-badge">Очки опыта: <span id="xp">0</span> XP</div>
+</header>
+
+<div class="container">
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tab-train" onclick="switchTab('train')">10 Тренажёров</button>
+    <button class="tab-btn" id="tab-books" onclick="switchTab('books')">Библиотека менталиста</button>
+  </div>
+
+  <div id="view-train">
+    <div id="modules-grid" class="grid"></div>
+    <div id="trainer-arena" class="arena hidden"></div>
+  </div>
+
+  <div id="view-books" class="hidden">
+    <div id="books-grid" class="grid"></div>
+    <div id="book-reader" class="arena hidden"></div>
+  </div>
+</div>
+
+<script>
+let xp = parseInt(localStorage.getItem('mf_xp') || '0', 10);
+document.getElementById('xp').textContent = xp;
+function addXP(val) {
+  xp += val;
+  localStorage.setItem('mf_xp', xp);
+  document.getElementById('xp').textContent = xp;
+}
+
+const modules = [
+  {
+    id: 1,
+    tag: 'Модуль 01',
+    title: 'Наблюдательность и профайлинг',
+    desc: 'Анализ невербальных сигналов, микропривычек и деталей внешности для точных выводов.',
+    run(el) {
+      const cases = [
+        {
+          text: 'У собеседника потёрты манжеты только на левом рукаве, механические часы на правой руке, а мозоль на внутренней стороне среднего пальца левой руки.',
+          q: 'Какой вывод наиболее вероятен?',
+          opts: ['Человек левша и много пишет от руки', 'Человек профессионально играет на скрипке', 'Человек правша, работающий за станком'],
+          ans: 0,
+          exp: 'Часы на правой руке и мозоль на среднем пальце левой — классический маркер левши, часто пишущего ручкой.'
+        },
+        {
+          text: 'Во время ответа на прямой вопрос о планах на вечер человек резко сжимает губы внутрь, потирает заднюю поверхность шеи и отводит взгляд в сторону выхода.',
+          q: 'Что сигнализирует эта связка маркеров?',
+          opts: ['Высокий уровень комфорта и открытости', 'Стресс, сдерживание информации и желание дистанцироваться', 'Попытку вспомнить визуальную деталь из детства'],
+          ans: 1,
+          exp: 'Сжатые губы (подавление речи) + касание шеи (успокаивающий жест блуждающего нерва) указывают на дискомфорт.'
+        }
+      ];
+      const item = cases[Math.floor(Math.random() * cases.length)];
+      renderQuiz(el, this.title, item.text, item.q, item.opts, item.ans, item.exp, () => this.run(el));
+    }
+  },
+  {
+    id: 2,
+    tag: 'Модуль 02',
+    title: 'Внушение и «холодное чтение»',
+    desc: 'Построение открытых формулировок и перехват инициативы при промахе.',
+    run(el) {
+      const cases = [
+        {
+          text: 'Вы говорите зрителю: «В доме есть старый предмет с остановившимся механизмом, который давно не чинили». Зритель качает головой: «Нет, всё работает».',
+          q: 'Какой приём холодного чтения превратит промах в попадание?',
+          opts: ['Настоять, что он просто забыл про шкаф', 'Перевести в метафору или незавершённое дело: «Значит, это образ замершего проекта или обещания»', 'Сразу сменить зрителя'],
+          ans: 1,
+          exp: 'Техника рефрейминга превращает буквальный образ в психологический символ, который человек сам наполняет смыслом.'
+        }
+      ];
+      const item = cases[0];
+      renderQuiz(el, this.title, item.text, item.q, item.opts, item.ans, item.exp, () => this.run(el));
+    }
+  },
+  {
+    id: 3,
+    tag: 'Модуль 03',
+    title: 'Иллюзионизм и память',
+    desc: 'Мгновенное сканирование набора карт и вычисление исчезнувшего элемента.',
+    run(el) {
+      const deck = ['♠A','♥K','♦Q','♣J','♠10','♥9','♦8','♣7'];
+      const shuffled = [...deck].sort(() => Math.random() - 0.5);
+      const missing = shuffled[0];
+      const shown = shuffled.slice(1);
+      el.innerHTML = `
+        <button class="back-btn" onclick="closeArena()">← Назад к модулям</button>
+        <h2>${this.title}</h2>
+        <p style="color:var(--muted);margin-top:6px;">Перед вами 7 из 8 карт базового набора (♠A, ♥K, ♦Q, ♣J, ♠10, ♥9, ♦8, ♣7). Какая карта исчезла?</p>
+        <div class="prompt-box" style="font-size:1.5rem;letter-spacing:6px;text-align:center;">${shown.join('  ')}</div>
+        <div class="options">
+          ${deck.map(c => `<button class="opt-btn" onclick="checkCard('${c}','${missing}')">${c}</button>`).join('')}
+        </div>
+        <div id="fb"></div>
+      `;
+      window.checkCard = (pick, right) => {
+        const fb = document.getElementById('fb');
+        if (pick === right) {
+          addXP(20);
+          fb.innerHTML = `<div class="feedback ok">Верно! Исчезла карта ${right}. +20 XP</div><button class="primary-btn" onclick="modules[2].run(document.getElementById('trainer-arena'))">Ещё раунд</button>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err">Ошибка. Отсутствовала ${right}.</div>`;
+        }
+      };
+    }
+  },
+  {
+    id: 4,
+    tag: 'Модуль 04',
+    title: 'Эффект Барнума',
+    desc: 'Распознавание универсальных утверждений, кажущихся сугубо личными.',
+    run(el) {
+      renderQuiz(
+        el,
+        this.title,
+        'Выберите формулировку с максимальным эффектом Барнума (иллюзией персональной точности):',
+        'Какая фраза сработает для 90% аудитории?',
+        [
+          'Вы родились в вторник и предпочитаете зелёный чай чёрному.',
+          'Снаружи вы кажетесь сдержанным, но внутри иногда сомневаетесь, правильный ли выбор сделали.',
+          'Вы регулярно занимаетесь плаванием по утрам.'
+        ],
+        1,
+        'Двойственность («снаружи одно, внутри другое») создаёт ощущение глубокого проникновения в личность.',
+        () => this.run(el)
+      );
+    }
+  },
+  {
+    id: 5,
+    tag: 'Модуль 05',
+    title: 'Форсирование',
+    desc: 'Психологическое и вербальное подталкивание к заранее выбранному варианту.',
+    run(el) {
+      renderQuiz(
+        el,
+        this.title,
+        'На столе лежат 4 предмета: Ключ, Монета, Кольцо, Часы. Ваша цель — оставить зрителю Монету методом эквивокации (иллюзии свободного выбора). Зритель указывает на Ключ и Часы.',
+        'Ваша лучшая реплика?',
+        [
+          '«Отлично, убираем Ключ и Часы со стола, остаются Монета и Кольцо».',
+          '«Нет, выберите другие два предмета».',
+          '«Значит, вы выбрали Ключ».'
+        ],
+        0,
+        'В эквивокации выбор зрителя трактуется либо как «оставить», либо как «убрать» в зависимости от вашей цели.',
+        () => this.run(el)
+      );
+    }
+  },
+  {
+    id: 6,
+    tag: 'Модуль 06',
+    title: 'Незаметная фиксация',
+    desc: 'Тренировка периферийного считывания (peek) за доли секунды.',
+    run(el) {
+      const words = ['КОМПАС', 'ЗЕРКАЛО', 'ЯКОРЬ', 'МАЯК', 'ФЕНИКС', 'ХРОНОС'];
+      const target = words[Math.floor(Math.random() * words.length)];
+      el.innerHTML = `
+        <button class="back-btn" onclick="closeArena()">← Назад к модулям</button>
+        <h2>${this.title}</h2>
+        <p style="color:var(--muted);margin-top:6px;">Нажмите кнопку: слово появится на 0.35 секунды. Зафиксируйте его взглядом.</p>
+        <div class="prompt-box" id="peek-box" style="text-align:center;font-size:1.8rem;font-weight:800;letter-spacing:4px;">••••••</div>
+        <button class="primary-btn" id="peek-btn" onclick="triggerPeek()">Показать вспышку (0.35 сек)</button>
+        <div id="peek-ans" class="hidden">
+          <input type="text" id="peek-input" placeholder="Введите слово...">
+          <button class="primary-btn" onclick="checkPeek('${target}')">Проверить</button>
+        </div>
+        <div id="fb"></div>
+      `;
+      window.triggerPeek = () => {
+        const box = document.getElementById('peek-box');
+        box.textContent = target;
+        document.getElementById('peek-btn').disabled = true;
+        setTimeout(() => {
+          box.textContent = '••••••';
+          document.getElementById('peek-ans').classList.remove('hidden');
+          document.getElementById('peek-input').focus();
+        }, 350);
+      };
+      window.checkPeek = (right) => {
+        const val = document.getElementById('peek-input').value.trim().toUpperCase();
+        const fb = document.getElementById('fb');
+        if (val === right) {
+          addXP(25);
+          fb.innerHTML = `<div class="feedback ok">Точно! Слово «${right}». +25 XP</div><button class="primary-btn" onclick="modules[5].run(document.getElementById('trainer-arena'))">Следующее слово</button>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err">Неверно. Было слово «${right}».</div>`;
+        }
+      };
+    }
+  },
+  {
+    id: 7,
+    tag: 'Модуль 07',
+    title: 'Мнемотехники и расчёты',
+    desc: 'Быстрые вычисления в уме и календарные алгоритмы (День недели).',
+    run(el) {
+      const a = Math.floor(Math.random() * 40) + 12;
+      const b = Math.floor(Math.random() * 40) + 12;
+      const ans = a * b;
+      el.innerHTML = `
+        <button class="back-btn" onclick="closeArena()">← Назад к модулям</button>
+        <h2>${this.title}</h2>
+        <p style="color:var(--muted);margin-top:6px;">Вычислите в уме произведение (используйте разложение на десятки и единицы):</p>
+        <div class="prompt-box" style="text-align:center;font-size:2rem;font-weight:800;">${a} × ${b}</div>
+        <input type="number" id="calc-in" placeholder="Ваш ответ...">
+        <button class="primary-btn" onclick="checkCalc(${ans})">Ответить</button>
+        <div id="fb"></div>
+      `;
+      window.checkCalc = (right) => {
+        const v = parseInt(document.getElementById('calc-in').value, 10);
+        const fb = document.getElementById('fb');
+        if (v === right) {
+          addXP(25);
+          fb.innerHTML = `<div class="feedback ok">Верно! ${a} × ${b} = ${right}. +25 XP</div><button class="primary-btn" onclick="modules[6].run(document.getElementById('trainer-arena'))">Следующий пример</button>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err">Неверно. Правильный ответ: ${right}.</div>`;
+        }
+      };
+    }
+  },
+  {
+    id: 8,
+    tag: 'Модуль 08',
+    title: 'Управление вниманием',
+    desc: 'Миссдирекция: смещение фокуса зрителя с механики на эмоциональный крючок.',
+    run(el) {
+      renderQuiz(
+        el,
+        this.title,
+        'Вам нужно незаметно сбросить записку со стола во время выступления. Какой принцип управления вниманием сработает лучше всего?',
+        'Выберите верную тактику:',
+        [
+          'Смотреть прямо на свою руку и быстро смахнуть бумажку.',
+          'Задать зрителю личный вопрос, посмотреть ему в глаза и сделать широкий жест свободной рукой в противоположную сторону.',
+          'Попросить зал закрыть глаза на 5 секунд.'
+        ],
+        1,
+        'Взгляд исполнителя — главный прожектор для зрителя. Куда смотрит менталист, туда смотрит зал.',
+        () => this.run(el)
+      );
+    }
+  },
+  {
+    id: 9,
+    tag: 'Модуль 09',
+    title: 'Память и счёт',
+    desc: 'Удержание нарастающей суммы в рабочей памяти при последовательной подаче чисел.',
+    run(el) {
+      const nums = Array.from({length: 5}, () => Math.floor(Math.random() * 19) + 3);
+      const sum = nums.reduce((s, n) => s + n, 0);
+      let idx = 0;
+      el.innerHTML = `
+        <button class="back-btn" onclick="closeArena()">← Назад к модулям</button>
+        <h2>${this.title}</h2>
+        <p style="color:var(--muted);margin-top:6px;">Складывайте числа в уме по мере их появления:</p>
+        <div class="prompt-box" id="stream-box" style="text-align:center;font-size:2.2rem;font-weight:800;">Готовы?</div>
+        <button class="primary-btn" id="start-stream" onclick="runStream()">Запустить поток (5 чисел)</button>
+        <div id="stream-ans" class="hidden">
+          <input type="number" id="stream-in" placeholder="Итоговая сумма...">
+          <button class="primary-btn" onclick="checkStream(${sum})">Проверить</button>
+        </div>
+        <div id="fb"></div>
+      `;
+      window.runStream = () => {
+        document.getElementById('start-stream').disabled = true;
+        const box = document.getElementById('stream-box');
+        const timer = setInterval(() => {
+          if (idx < nums.length) {
+            box.textContent = `+ ${nums[idx]}`;
+            idx++;
+          } else {
+            clearInterval(timer);
+            box.textContent = 'Введите сумму';
+            document.getElementById('stream-ans').classList.remove('hidden');
+            document.getElementById('stream-in').focus();
+          }
+        }, 950);
+      };
+      window.checkStream = (right) => {
+        const v = parseInt(document.getElementById('stream-in').value, 10);
+        const fb = document.getElementById('fb');
+        if (v === right) {
+          addXP(25);
+          fb.innerHTML = `<div class="feedback ok">Отлично! Сумма: ${right}. +25 XP</div><button class="primary-btn" onclick="modules[8].run(document.getElementById('trainer-arena'))">Ещё раз</button>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err">Ошибка. Сумма ряда (${nums.join(' + ')}) = ${right}.</div>`;
+        }
+      };
+    }
+  },
+  {
+    id: 10,
+    tag: 'Модуль 10',
+    title: 'Наблюдательность',
+    desc: 'Поиск единственного изменённого символа в плотной матрице данных.',
+    run(el) {
+      const symbols = ['◈','❖','✦','⬡','⬢','◉','▲','◆'];
+      const base = Array.from({length: 12}, () => symbols[Math.floor(Math.random() * symbols.length)]);
+      const changedIdx = Math.floor(Math.random() * 12);
+      const modified = [...base];
+      let alt = symbols[Math.floor(Math.random() * symbols.length)];
+      while (alt === base[changedIdx]) alt = symbols[Math.floor(Math.random() * symbols.length)];
+      modified[changedIdx] = alt;
+
+      el.innerHTML = `
+        <button class="back-btn" onclick="closeArena()">← Назад к модулям</button>
+        <h2>${this.title}</h2>
+        <p style="color:var(--muted);margin-top:6px;">Запомните матрицу (3 секунды), затем найдите изменённый символ:</p>
+        <div class="prompt-box" id="mat-box" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:1.8rem;">
+          ${base.map(s => `<div>${s}</div>`).join('')}
+        </div>
+        <div id="fb"></div>
+      `;
+      setTimeout(() => {
+        const box = document.getElementById('mat-box');
+        if (!box) return;
+        box.innerHTML = modified.map((s, i) => `<button class="opt-btn" style="text-align:center;font-size:1.6rem;" onclick="checkMat(${i},${changedIdx})">${s}</button>`).join('');
+      }, 3000);
+      window.checkMat = (pick, right) => {
+        const fb = document.getElementById('fb');
+        if (pick === right) {
+          addXP(25);
+          fb.innerHTML = `<div class="feedback ok">Верно! Подмена обнаружена. +25 XP</div><button class="primary-btn" onclick="modules[9].run(document.getElementById('trainer-arena'))">Новый тест</button>`;
+        } else {
+          fb.innerHTML = `<div class="feedback err">Мимо. Изменился элемент №${right + 1}.</div>`;
+        }
+      };
+    }
+  }
+];
+
+function renderQuiz(el, title, text, q, opts, ans, exp, nextFn) {
+  el.innerHTML = `
+    <button class="back-btn" onclick="closeArena()">← Назад к модулям</button>
+    <h2>${title}</h2>
+    <div class="prompt-box">${text}</div>
+    <p style="font-weight:700;">${q}</p>
+    <div class="options">
+      ${opts.map((o, i) => `<button class="opt-btn" onclick="checkQuiz(${i})">${o}</button>`).join('')}
+    </div>
+    <div id="fb"></div>
+  `;
+  window.checkQuiz = (pick) => {
+    const fb = document.getElementById('fb');
+    if (pick === ans) {
+      addXP(20);
+      fb.innerHTML = `<div class="feedback ok">Верно! ${exp} (+20 XP)</div><button class="primary-btn" id="next-q">Следующее задание</button>`;
+    } else {
+      fb.innerHTML = `<div class="feedback err">Не совсем. ${exp}</div><button class="primary-btn" id="next-q">Попробовать ещё</button>`;
+    }
+    document.getElementById('next-q').onclick = nextFn;
+  };
+}
+
+const books = [
+  {
+    author: 'Теодор Аннеманн',
+    title: 'Practical Mental Magic',
+    subtitle: 'Классика построения номеров, где простая механика даёт сильный эффект',
+    sections: [
+      {
+        h: 'Философия простоты и драматургии',
+        p: 'Главный принцип Аннеманна заключается в том, что зритель оценивает не сложность секретного приёма, а чистоту презентации. Чем проще физическая механика (бумажная записка, конверт, карандаш), тем больше внимания исполнитель может уделить актёрской подаче и созданию атмосферы подлинного чтения мыслей.'
+      },
+      {
+        h: 'Работа с записками (Billet Work)',
+        p: 'Аннеманн систематизировал базовые техники работы с бумажными карточками: центральный разрыв (Center Tear), подмена сложенной записки (Billet Switch) и считывание при открывании. Ключевое правило: любое движение с бумагой должно быть мотивировано логикой действия — например, желанием сжечь записку в пепельнице или убрать её на видное место.'
+      },
+      {
+        h: 'Психологические форсирования и книжные тесты',
+        p: 'В книжных тестах (Book Tests) и предсказаниях (Pseudo-Psychometry) Аннеманн делает упор на устранение подозрений к реквизиту. Предметы должны быть максимально обыденными, а выбор зрителя — выглядеть полностью свободным и необратимым.'
+      }
+    ]
+  },
+  {
+    author: 'Тони Коринда',
+    title: '13 Steps to Mentalism',
+    subtitle: 'Системный учебник жанра — от работы с записями до сценической структуры',
+    sections: [
+      {
+        h: 'Шаги 1–4: Свами-гиммик, карандашное чтение и мнемотехника',
+        p: 'Коринда строит обучение от фундаментальных инструментов. Шаг 1 посвящён незаметной записи предсказаний в реальном времени (Swami Gimmick). Шаг 2 раскрывает чтение по движению верхней части карандаша или ручки (Pencil, Lip, Sound & Muscle Reading). Шаг 3 знакомит с системами кодирования и запоминания списков, а Шаг 4 — с предсказаниями.'
+      },
+      {
+        h: 'Шаги 5–9: Blindfolds, Billets, Book Tests и двухperson-коды',
+        p: 'Средние главы охватывают работу с повязками на глазах (использование естественного угла обзора вдоль переносицы), продвинутые подмены записок, методы передачи информации между ассистентом и исполнителем через интонации и паузы, а также построение классических номеров с медиумическими эффектами.'
+      },
+      {
+        h: 'Шаги 10–13: Карточный ментализм, вопросы-ответы и сценическая подача',
+        p: 'Финальные ступени посвящены номеру Q&A («Вопросы и ответы»), где зрители записывают свои вопросы, а менталист отвечает на них со сцены, а также правилам композиции выступления: чередованию темпа, кульминации и работе с залом.'
+      }
+    ]
+  },
+  {
+    author: 'Боб Кэссиди',
+    title: 'Fundamentals',
+    subtitle: 'Полезно тем, кто хочет меньше «фокусничества» и больше правдоподобной подачи',
+    sections: [
+      {
+        h: 'Отличие менталиста от фокусника',
+        p: 'Боб Кэссиди подчёркивает: фокусник демонстрирует ловкость рук и визуальные чудеса с реквизитом, тогда как менталист исследует возможности человеческого разума. Использование игральных карт, ярких шкатулок или «магических» жестов разрушает образ менталиста и переводит выступление в разряд трюков.'
+      },
+      {
+        h: 'Правдоподобие и логическая оправданность',
+        p: 'Каждый предмет на сцене должен быть оправдан контекстом. Если информация записывается на карточке, этому нужна естественная причина — например, чтобы исключить двусмысленность или зафиксировать мысль для всего зала. Менталист не должен выглядеть всезнающим: лёгкое усилие, сомнение и постепенное «считывание» образов делают результат убедительным.'
+      },
+      {
+        h: 'Пять основных эффектов программы',
+        p: 'Кэссиди рекомендует ограничивать выступление 4–5 разноплановыми номерами (чтение мыслей, предсказание, телекинез/влияние, память или интуиция), чтобы не перегружать аудиторию однотипными демонстрациями.'
+      }
+    ]
+  }
+];
+
+function renderGrid() {
+  const grid = document.getElementById('modules-grid');
+  grid.innerHTML = modules.map(m => `
+    <div class="card" onclick="openModule(${m.id})">
+      <div>
+        <span class="card-tag">${m.tag}</span>
+        <h3>${m.title}</h3>
+        <p>${m.desc}</p>
+      </div>
+    </div>
+  `).join('');
+
+  const bgrid = document.getElementById('books-grid');
+  bgrid.innerHTML = books.map((b, i) => `
+    <div class="card" onclick="openBook(${i})">
+      <div>
+        <span class="card-tag">${b.author}</span>
+        <h3>${b.title}</h3>
+        <p>${b.subtitle}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModule(id) {
+  const m = modules.find(x => x.id === id);
+  document.getElementById('modules-grid').classList.add('hidden');
+  const arena = document.getElementById('trainer-arena');
+  arena.classList.remove('hidden');
+  m.run(arena);
+}
+
+function closeArena() {
+  document.getElementById('trainer-arena').classList.add('hidden');
+  document.getElementById('modules-grid').classList.remove('hidden');
+}
+
+let fontSize = 16;
+function openBook(idx) {
+  const b = books[idx];
+  document.getElementById('books-grid').classList.add('hidden');
+  const reader = document.getElementById('book-reader');
+  reader.classList.remove('hidden');
+  reader.innerHTML = `
+    <div class="book-controls">
+      <button class="back-btn" style="margin:0;" onclick="closeBook()">← К списку книг</button>
+      <button class="back-btn" style="margin:0;" onclick="changeFont(-2)">A−</button>
+      <button class="back-btn" style="margin:0;" onclick="changeFont(2)">A+</button>
+    </div>
+    <span class="card-tag">${b.author}</span>
+    <h2>${b.title}</h2>
+    <p style="color:var(--muted);margin-bottom:16px;">${b.subtitle}</p>
+    <div class="book-content" id="book-text" style="font-size:${fontSize}px;">
+      ${b.sections.map(s => `<h4>${s.h}</h4><p>${s.p}</p>`).join('')}
+    </div>
+  `;
+}
+
+function changeFont(delta) {
+  fontSize = Math.max(13, Math.min(24, fontSize + delta));
+  const el = document.getElementById('book-text');
+  if (el) el.style.fontSize = fontSize + 'px';
+}
+
+function closeBook() {
+  document.getElementById('book-reader').classList.add('hidden');
+  document.getElementById('books-grid').classList.remove('hidden');
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-train').classList.toggle('active', tab === 'train');
+  document.getElementById('tab-books').classList.toggle('active', tab === 'books');
+  document.getElementById('view-train').classList.toggle('hidden', tab !== 'train');
+  document.getElementById('view-books').classList.toggle('hidden', tab !== 'books');
+}
+
+renderGrid();
+</script>
+</body>
+</html>
