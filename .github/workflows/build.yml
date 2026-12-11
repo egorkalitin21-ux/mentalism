@@ -32,6 +32,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+      - run: mkdir -p www && cp index.html www/ || true
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
